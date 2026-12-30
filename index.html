@@ -1,7 +1,7 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="apple-mobile-web-app-capable" content="yes"><title>Garage</title><style><link rel="apple-touch-icon" href="icon.png">
-<link rel="icon" type="image/png" href="icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><title>Garage</title>
+<link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><style>
 :root{--bg:#e9edf0;--fg:#17222d;--card:#fff;--c:#64727f;color-scheme:light dark}
 @media(prefers-color-scheme:dark){:root{--bg:#121a22;--fg:#eef2f5;--card:#1d2833}}
 body{margin:0;background:var(--bg);color:var(--fg);font-family:-apple-system,"Segoe UI",sans-serif}
@@ -16,6 +16,27 @@ button{border:0;background:var(--fg);color:var(--bg)}button:disabled{opacity:.4}
 .quiet{background:var(--card);color:var(--fg)}
 #alert{background:#b3261e;color:#fff;padding:14px;border-radius:10px;margin-bottom:14px}
 [hidden]{display:none}
+body{background:#152238!important;color:#f4f6fa!important}
+.roof{width:0;height:0;margin:0 auto;border-left:min(46vw,190px) solid transparent;border-right:min(46vw,190px) solid transparent;border-bottom:80px solid #3a4a6b}
+.house{background:#2a3853;padding:22px 26px 0}
+.frame{height:220px;border:0;border-radius:0;background:#05080b}
+.door{display:flex;flex-direction:column;gap:3px;background:none}
+.door div{flex:1;background:#d9dee8;border-radius:4px;display:flex;gap:8px;align-items:center;padding:0 12px}
+.door i{flex:1;height:14px;border-radius:3px;background:#ffd58a}
+button{background:#f4f6fa;color:#152238}.quiet,input{background:#2a3853;color:#f4f6fa}
+input::placeholder{color:#b7c4da}
+footer{text-align:center;font-size:.85rem;color:#b7c4da;padding:8px 0 20px}
+@media(orientation:landscape) and (max-height:500px){
+main{max-width:760px;padding:8px 20px}
+#app:not([hidden]){display:grid;grid-template-columns:1fr 1fr;column-gap:24px;align-content:start}
+#app>*{grid-column:2}
+#app>#g{grid-column:1;grid-row:1/span 6;align-self:center}
+.roof{border-left-width:min(21vw,170px);border-right-width:min(21vw,170px);border-bottom-width:56px}
+.frame{height:160px}h1{font-size:2.4rem;margin:0}footer{padding:4px 0}
+}
+.door .name{justify-content:center;color:#152238;font-weight:700;font-size:1.1rem;white-space:nowrap}
+.roof{position:relative}.roof span{position:absolute;top:44px;left:0;transform:translateX(-50%);white-space:nowrap;font-weight:700;font-size:1.1rem;color:#fff}
+@media(orientation:landscape) and (max-height:500px){.roof span{top:30px;font-size:1rem}}
 </style></head><body><main>
 <section id="login" hidden><h1>Garage</h1><p>Sign in with your EMQX app user.</p>
 <input id="host" placeholder="Broker address (xxxx.emqxsl.com)" autocapitalize="off">
@@ -24,10 +45,11 @@ button{border:0;background:var(--fg);color:var(--bg)}button:disabled{opacity:.4}
 <button id="save">Sign in</button></section>
 <section id="app" hidden>
 <div id="alert" role="alert" hidden>The door has been open for more than 15 minutes.</div>
-<div id="g"><div class="frame"><div class="door"></div></div><div class="floor"></div></div>
+<div id="g"><div class="roof"><span>The Sakr's Garage</span></div><div class="house"><div class="frame"><div class="door"><div><i></i><i></i><i></i><i></i></div><div></div><div></div><div></div><div></div></div></div></div><div class="floor"></div></div>
 <h1 id="state">Connecting</h1><p id="info" aria-live="polite"></p>
 <button id="btn" disabled>Please wait</button>
 <button id="out" class="quiet">Sign out</button></section>
+<footer>Designed by: Abdul-Hafiz Sakr</footer>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
 <script>
