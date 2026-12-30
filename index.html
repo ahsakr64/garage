@@ -1,0 +1,59 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes"><title>Garage</title><style>
+:root{--bg:#e9edf0;--fg:#17222d;--card:#fff;--c:#64727f;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--bg:#121a22;--fg:#eef2f5;--card:#1d2833}}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:-apple-system,"Segoe UI",sans-serif}
+main{max-width:420px;margin:auto;padding:20px}
+.frame{height:220px;border:14px solid var(--card);border-bottom:0;background:#0b1016;overflow:hidden;border-radius:8px 8px 0 0}
+.door{height:100%;background:repeating-linear-gradient(#aab6c0 0 40px,#6d7b88 40px 44px);transition:transform 1.2s}
+.open .door{transform:translateY(-85%)}
+.floor{height:8px;background:var(--c)}
+h1{font-size:3rem;margin:18px 0 0;color:var(--c)}p{margin:4px 0 20px}
+input,button{box-sizing:border-box;width:100%;padding:15px;font-size:1.05rem;border-radius:10px;margin-bottom:10px;border:1px solid #8896a3;background:var(--card);color:var(--fg)}
+button{border:0;background:var(--fg);color:var(--bg)}button:disabled{opacity:.4}
+.quiet{background:var(--card);color:var(--fg)}
+#alert{background:#b3261e;color:#fff;padding:14px;border-radius:10px;margin-bottom:14px}
+[hidden]{display:none}
+</style></head><body><main>
+<section id="login" hidden><h1>Garage</h1><p>Sign in with your EMQX app user.</p>
+<input id="host" placeholder="Broker address (xxxx.emqxsl.com)" autocapitalize="off">
+<input id="user" placeholder="Username" autocapitalize="off">
+<input id="pass" type="password" placeholder="Password">
+<button id="save">Sign in</button></section>
+<section id="app" hidden>
+<div id="alert" role="alert" hidden>The door has been open for more than 15 minutes.</div>
+<div id="g"><div class="frame"><div class="door"></div></div><div class="floor"></div></div>
+<h1 id="state">Connecting</h1><p id="info" aria-live="polite"></p>
+<button id="btn" disabled>Please wait</button>
+<button id="out" class="quiet">Sign out</button></section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+let cfg=null;try{cfg=JSON.parse(localStorage.getItem('garage'))}catch(e){}
+$('login').hidden=!!cfg;$('app').hidden=!cfg;
+$('save').onclick=()=>{localStorage.setItem('garage',JSON.stringify({host:$('host').value.trim(),user:$('user').value.trim(),pass:$('pass').value}));location.reload()};
+$('out').onclick=()=>{localStorage.removeItem('garage');location.reload()};
+let s=null,at=0,online=false,armed=0,busy=0,client,error='';
+function draw(){
+const live=client&&client.connected&&online&&s&&Date.now()-at<25000;
+$('g').className=live&&s.open?'open':'';
+document.body.style.setProperty('--c',!live?'#64727f':s.open?'#d97a00':'#1f8a55');
+$('alert').hidden=!(live&&s.alarm);
+$('btn').disabled=!live||Date.now()<busy;
+if(!live){$('state').textContent='Offline';$('info').textContent=error||'Door state unknown. Waiting for the garage.';$('btn').textContent='Unavailable';return}
+const t=s.secs+Math.floor((Date.now()-at)/1000);
+$('state').textContent=s.open?'Open':'Closed';
+$('info').textContent=s.open?'Open for '+Math.floor(t/60)+' min '+t%60+' s':'The door is shut.';
+$('btn').textContent=Date.now()<busy?'Command sent':armed?'Tap again to confirm':s.open?'Close door':'Open door'}
+$('btn').onclick=()=>{if(!armed){armed=setTimeout(()=>{armed=0;draw()},3000);return draw()}
+clearTimeout(armed);armed=0;client.publish('garage/cmd',s.open?'close':'open',{qos:0});busy=Date.now()+15000;draw()};
+if(cfg){
+client=mqtt.connect('wss://'+cfg.host+':8084/mqtt',{username:cfg.user,password:cfg.pass,clientId:'web-'+Math.random().toString(16).slice(2),queueQoSZero:false});
+client.on('connect',()=>{error='';client.subscribe(['garage/state','garage/online'])});
+client.on('message',(topic,m)=>{if(topic==='garage/online')online=String(m)==='1';else{try{s=JSON.parse(m);at=Date.now()}catch(e){}}draw()});
+client.on('error',e=>{error='Cannot connect: '+e.message;draw()});
+client.on('close',()=>{online=false;s=null;draw()});
+setInterval(draw,1000);draw()}
+</script></body></html>
