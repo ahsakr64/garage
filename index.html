@@ -1,6 +1,7 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes"><title>Garage</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lobster&display=swap">
 <link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><style>
 :root{--bg:#e9edf0;--fg:#17222d;--card:#fff;--c:#64727f;color-scheme:light dark}
 @media(prefers-color-scheme:dark){:root{--bg:#121a22;--fg:#eef2f5;--card:#1d2833}}
@@ -37,6 +38,8 @@ main{max-width:760px;padding:8px 20px}
 .door .name{justify-content:center;color:#152238;font-weight:700;font-size:1.1rem;white-space:nowrap}
 .roof{position:relative}.roof span{position:absolute;top:44px;left:0;transform:translateX(-50%);white-space:nowrap;font-weight:700;font-size:1.1rem;color:#fff}
 @media(orientation:landscape) and (max-height:500px){.roof span{top:30px;font-size:1rem}}
+.roof span{font-family:Lobster,cursive;font-weight:400;font-size:1.4rem}
+@media(orientation:landscape) and (max-height:500px){.roof span{font-size:1.15rem;top:28px}}
 </style></head><body><main>
 <section id="login" hidden><h1>Garage</h1><p>Sign in with your EMQX app user.</p>
 <input id="host" placeholder="Broker address (xxxx.emqxsl.com)" autocapitalize="off">
